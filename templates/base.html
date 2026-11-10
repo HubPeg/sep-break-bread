@@ -1,0 +1,30 @@
+{% load static %}<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Break Bread{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+  <header>
+    <strong><a href="{% url 'home' %}">Break Bread</a></strong>
+    <nav aria-label="Navigation">
+    {% if user.is_authenticated %}
+      <a href="{% url 'groups:list' %}">Meine Gruppen</a>
+      <a href="{% url 'groups:create' %}">Gruppe erstellen</a>
+      <a href="{% url 'groups:join' %}">Gruppe beitreten</a>
+      <span>Angemeldet als {{ user.username }}</span>
+      <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button>Abmelden</button></form>
+    {% else %}
+      <a href="{% url 'login' %}">Anmelden</a>
+      <a href="{% url 'signup' %}">Registrieren</a>
+    {% endif %}
+    </nav>
+  </header>
+  <main>
+    {% for message in messages %}<p role="status">{{ message }}</p>{% endfor %}
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

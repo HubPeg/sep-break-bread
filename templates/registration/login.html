@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% block title %}Anmelden · Break Bread{% endblock %}
+{% block content %}
+<h1>Anmelden</h1>
+<form method="post">{% csrf_token %}
+  {{ form.as_p }}
+  {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+  <button type="submit">Anmelden</button>
+</form>
+<p>Noch kein Konto? <a href="{% url 'signup' %}">Registrieren</a></p>
+{% endblock %}

@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>{{ group.name }}</h1>
+<p>Einladungscode: <strong>{{ group.invite_code }}</strong></p>
+<p><a href="{% url 'groups:edit' group.pk %}">Gruppe bearbeiten</a></p>
+<h2>Mitglieder</h2>
+<ul>{% for membership in memberships %}<li>{{ membership.user.username }}</li>{% endfor %}</ul>
+<form method="post" action="{% url 'groups:leave' group.pk %}">{% csrf_token %}<button type="submit">Gruppe verlassen</button></form>
+{% endblock %}

@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>Meine Gruppen</h1>
+<ul>
+{% for group in groups %}
+  <li><a href="{% url 'groups:detail' group.pk %}">{{ group.name }}</a> · {{ group.member_count }} Mitglied{{ group.member_count|pluralize:"er" }}</li>
+{% empty %}<li>Du bist noch in keiner Gruppe.</li>{% endfor %}
+</ul>
+{% endblock %}
