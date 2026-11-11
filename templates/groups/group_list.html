@@ -1,9 +1,23 @@
 {% extends 'base.html' %}
+{% block title %}Meine Gruppen · Break Bread{% endblock %}
 {% block content %}
-<h1>Meine Gruppen</h1>
-<ul>
-{% for group in groups %}
-  <li><a href="{% url 'groups:detail' group.pk %}">{{ group.name }}</a> · {{ group.member_count }} Mitglied{{ group.member_count|pluralize:"er" }}</li>
-{% empty %}<li>Du bist noch in keiner Gruppe.</li>{% endfor %}
-</ul>
+<div class="page-heading">
+  <div><h1>Meine Gruppen</h1><p class="muted">Deine gemeinsamen Mittagsrunden im Überblick.</p></div>
+  <a class="button" href="{% url 'groups:create' %}">Gruppe erstellen</a>
+</div>
+<div class="group-grid">
+  {% for group in groups %}
+  <article class="panel group-card">
+    <h2><a href="{% url 'groups:detail' group.pk %}">{{ group.name }}</a></h2>
+    <p class="muted">{{ group.member_count }} Mitglied{{ group.member_count|pluralize:"er" }}</p>
+    <a href="{% url 'groups:detail' group.pk %}">Gruppe öffnen →</a>
+  </article>
+  {% empty %}
+  <div class="panel empty-state">
+    <h2>Noch keine Gruppe</h2>
+    <p class="muted">Erstelle eine Mittagsgruppe oder tritt mit einem Einladungscode bei.</p>
+    <a class="button secondary" href="{% url 'groups:join' %}">Gruppe beitreten</a>
+  </div>
+  {% endfor %}
+</div>
 {% endblock %}

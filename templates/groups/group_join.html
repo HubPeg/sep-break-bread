@@ -1,5 +1,12 @@
 {% extends 'base.html' %}
+{% block title %}Gruppe beitreten · Break Bread{% endblock %}
 {% block content %}
-<h1>Gruppe beitreten</h1>
-<form method="post">{% csrf_token %}{{ form.as_p }}<button type="submit">Beitreten</button></form>
+<p class="breadcrumb"><a href="{% url 'groups:list' %}">← Meine Gruppen</a></p>
+<section class="panel form-panel">
+  <h1>Gruppe beitreten</h1>
+  <p class="muted">Gib den Einladungscode deiner Mittagsgruppe ein.</p>
+  <form method="post">{% csrf_token %}{{ form.as_p }}
+    <div class="form-actions"><button class="button" type="submit">Beitreten</button><a href="{% url 'groups:list' %}">Abbrechen</a></div>
+  </form>
+</section>
 {% endblock %}

@@ -1,9 +1,19 @@
 {% extends 'base.html' %}
+{% block title %}{{ group.name }} · Break Bread{% endblock %}
 {% block content %}
-<h1>{{ group.name }}</h1>
-<p>Einladungscode: <strong>{{ group.invite_code }}</strong></p>
-<p><a href="{% url 'groups:edit' group.pk %}">Gruppe bearbeiten</a></p>
-<h2>Mitglieder</h2>
-<ul>{% for membership in memberships %}<li>{{ membership.user.username }}</li>{% endfor %}</ul>
-<form method="post" action="{% url 'groups:leave' group.pk %}">{% csrf_token %}<button type="submit">Gruppe verlassen</button></form>
+<p class="breadcrumb"><a href="{% url 'groups:list' %}">← Meine Gruppen</a></p>
+<div class="page-heading">
+  <div><h1>{{ group.name }}</h1><p class="muted">Verwalte deine Mittagsrunde.</p></div>
+  <a class="button secondary" href="{% url 'groups:edit' group.pk %}">Gruppe bearbeiten</a>
+</div>
+<section class="panel">
+  <h2>Einladungscode</h2>
+  <p class="muted">Teile diesen Code mit Personen, die deiner Gruppe beitreten möchten.</p>
+  <strong class="invite-code">{{ group.invite_code }}</strong>
+</section>
+<section class="panel">
+  <h2>Mitglieder <span class="count">{{ memberships|length }}</span></h2>
+  <ul class="member-list">{% for membership in memberships %}<li>{{ membership.user.username }}</li>{% endfor %}</ul>
+</section>
+<form class="leave-group" method="post" action="{% url 'groups:leave' group.pk %}">{% csrf_token %}<button class="button secondary" type="submit">Gruppe verlassen</button></form>
 {% endblock %}

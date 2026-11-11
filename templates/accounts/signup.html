@@ -1,6 +1,10 @@
 {% extends 'base.html' %}
 {% block title %}Registrieren · Break Bread{% endblock %}
 {% block content %}
-<h1>Registrieren</h1>
-<form method="post">{% csrf_token %}{{ form.as_p }}<button type="submit">Konto erstellen</button></form>
+<section class="panel auth-panel">
+  <h1>Registrieren</h1>
+  <p class="muted">Erstelle ein Konto für deine Mittagsrunde.</p>
+  <form method="post">{% csrf_token %}{{ form.as_p }}<button class="button" type="submit">Konto erstellen</button></form>
+  <p class="form-footer">Bereits registriert? <a href="{% url 'login' %}">Anmelden</a></p>
+</section>
 {% endblock %}

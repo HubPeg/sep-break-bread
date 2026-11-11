@@ -95,3 +95,12 @@ Für einen manuellen Test werden zwei Konten benötigt. Das zweite Konto kann in
 | `static/`    | CSS                                    |
 
 Die SQLite-Datenbank wird lokal erstellt. Sie wird zusammen mit der virtuellen Umgebung und den Python-Cache-Dateien über `.gitignore` vom Repository ausgeschlossen.
+
+# Nächster Push
+
+cd /Users/pegdev/Projects/sep-break-bread
+
+git add static/css/style.css templates/
+git diff --cached --stat
+git commit -m "Frontend strukturieren: Header, Navigation und Gruppenansichten"
+git push
