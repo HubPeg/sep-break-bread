@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}Break Bread{% endblock %}</title>
-  <link rel="stylesheet" href="{% static 'css/style.css' %}?v=2">
+  <link rel="stylesheet" href="{% static 'css/style.css' %}?v=3">
 </head>
 <body>
   <header class="header">
@@ -25,11 +25,11 @@
     {% if user.is_authenticated %}
     <aside class="sidebar">
       <p class="nav-heading">Mittagsgruppen</p>
-      {% with current=request.resolver_match.url_name %}
+      {% with current=request.resolver_match.view_name %}
       <nav aria-label="Gruppen-Navigation">
-        <a href="{% url 'groups:list' %}"{% if current == 'list' or current == 'detail' or current == 'edit' %} aria-current="page"{% endif %}>Meine Gruppen</a>
-        <a href="{% url 'groups:create' %}"{% if current == 'create' %} aria-current="page"{% endif %}>Gruppe erstellen</a>
-        <a href="{% url 'groups:join' %}"{% if current == 'join' %} aria-current="page"{% endif %}>Gruppe beitreten</a>
+        <a href="{% url 'groups:list' %}"{% if current == 'groups:list' or current == 'groups:detail' or current == 'groups:edit' %} aria-current="page"{% endif %}>Meine Gruppen</a>
+        <a href="{% url 'groups:create' %}"{% if current == 'groups:create' %} aria-current="page"{% endif %}>Gruppe erstellen</a>
+        <a href="{% url 'groups:join' %}"{% if current == 'groups:join' %} aria-current="page"{% endif %}>Gruppe beitreten</a>
       </nav>
       {% endwith %}
     </aside>

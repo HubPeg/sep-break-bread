@@ -7,6 +7,10 @@
   <a class="button secondary" href="{% url 'groups:edit' group.pk %}">Gruppe bearbeiten</a>
 </div>
 <section class="panel">
+  <h2>Restaurants</h2>
+  <a href="{% url 'restaurants:list' group.pk %}">Restaurants verwalten →</a>
+</section>
+<section class="panel">
   <h2>Einladungscode</h2>
   <p class="muted">Teile diesen Code mit Personen, die deiner Gruppe beitreten möchten.</p>
   <strong class="invite-code">{{ group.invite_code }}</strong>

@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block title %}Restaurant · {{ group.name }} · Break Bread{% endblock %}
+{% block content %}
+<p class="breadcrumb"><a href="{% url 'restaurants:list' group.pk %}">← Restaurants von {{ group.name }}</a></p>
+<section class="panel form-panel">
+  <h1>Restaurant {% if form.instance.pk %}bearbeiten{% else %}hinzufügen{% endif %}</h1>
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <div class="form-actions">
+      <button class="button" type="submit">Speichern</button>
+      <a href="{% url 'restaurants:list' group.pk %}">Abbrechen</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

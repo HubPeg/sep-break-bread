@@ -5,8 +5,8 @@ from .models import INVITE_CODE_LENGTH, LunchGroup
 class LunchGroupForm(forms.ModelForm):
     class Meta:
         model = LunchGroup
-        fields = ['name']
-        labels = {'name': 'Name der Gruppe'}
+        fields = ['name', 'image']
+        labels = {'name': 'Name der Gruppe', 'image': 'Gruppenbild (optional)'}
 
 
 class JoinGroupForm(forms.Form):

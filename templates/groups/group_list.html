@@ -8,6 +8,7 @@
 <div class="group-grid">
   {% for group in groups %}
   <article class="panel group-card">
+    {% if group.image %}<img class="group-image" src="{{ group.image.url }}" alt="">{% endif %}
     <h2><a href="{% url 'groups:detail' group.pk %}">{{ group.name }}</a></h2>
     <p class="muted">{{ group.member_count }} Mitglied{{ group.member_count|pluralize:"er" }}</p>
     <a href="{% url 'groups:detail' group.pk %}">Gruppe öffnen →</a>

@@ -10,6 +10,10 @@ def signup_data(username='anna', email='anna@example.com', password2=PASSWORD):
 
 
 class SignUpTests(TestCase):
+    def test_empty_signup(self):
+        response = self.client.post(reverse('signup'), {})
+        self.assertIn('email', response.context['form'].errors)
+
     def test_signup_creates_account_and_logs_in(self):
         response = self.client.post(reverse('signup'), signup_data())
         self.assertEqual(response.status_code, 302)

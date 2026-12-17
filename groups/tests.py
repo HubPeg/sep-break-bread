@@ -108,7 +108,7 @@ class GroupAccessAndLeaveTests(TestCase):
         self.assertIn(self.ben, self.group.members.all())
 
 
-class StandOneTests(TestCase):
+class GroupPageTests(TestCase):
     def setUp(self):
         self.user = User.objects.create_user('anna', password='pw')
         self.group = make_group('Mittagsrunde', self.user)
@@ -128,9 +128,12 @@ class StandOneTests(TestCase):
         self.group.refresh_from_db()
         self.assertEqual(self.group.name, 'Mittagsrunde')
 
-    def test_restaurants_and_polls_are_not_available(self):
-        for section in ['restaurants', 'polls']:
-            self.assertEqual(self.client.get(f'/groups/{self.group.pk}/{section}/').status_code, 404)
+    def test_member_can_open_restaurants(self):
+        url = reverse('restaurants:list', args=[self.group.pk])
+        self.assertContains(self.client.get(url), 'Noch keine Restaurants')
+
+    def test_polls_are_not_available(self):
+        self.assertEqual(self.client.get(f'/groups/{self.group.pk}/polls/').status_code, 404)
 
     def test_logout_and_group_leave_require_csrf_token(self):
         client = Client(enforce_csrf_checks=True)

@@ -4,8 +4,8 @@
 <p class="breadcrumb"><a href="{% url 'groups:list' %}">← Meine Gruppen</a></p>
 <section class="panel form-panel">
   <h1>{% if group %}Gruppe bearbeiten{% else %}Gruppe erstellen{% endif %}</h1>
-  <p class="muted">Gib deiner Mittagsrunde einen Namen.</p>
-  <form method="post">{% csrf_token %}{{ form.as_p }}
+  <p class="muted">Gib deiner Mittagsrunde einen Namen und optional ein Bild.</p>
+  <form method="post" enctype="multipart/form-data">{% csrf_token %}{{ form.as_p }}
     <div class="form-actions"><button class="button" type="submit">Speichern</button>
     {% if group %}<a href="{% url 'groups:detail' group.pk %}">Abbrechen</a>{% else %}<a href="{% url 'groups:list' %}">Abbrechen</a>{% endif %}</div>
   </form>

@@ -1,0 +1,137 @@
+<mxfile host="Electron">
+  <diagram id="break-bread-dm" name="Domänenmodell Break Bread">
+    <mxGraphModel dx="1257" dy="767" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1400" pageHeight="700" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="gruppe" parent="1" style="swimlane;fontStyle=1;align=center;startSize=28;html=1;whiteSpace=wrap;fillColor=#dae8fc;strokeColor=#6c8ebf;swimlaneFillColor=#ffffff;" value="Gruppe" vertex="1">
+          <mxGeometry height="56" width="200" x="820" y="100" as="geometry" />
+        </mxCell>
+        <mxCell id="gruppe_a" parent="gruppe" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=6;spacingTop=2;overflow=hidden;html=1;whiteSpace=wrap;" value="+ name: String" vertex="1">
+          <mxGeometry height="28" width="200" y="28" as="geometry" />
+        </mxCell>
+        <mxCell id="poll" parent="1" style="swimlane;fontStyle=1;align=center;startSize=28;html=1;whiteSpace=wrap;fillColor=#dae8fc;strokeColor=#6c8ebf;swimlaneFillColor=#ffffff;" value="Poll" vertex="1">
+          <mxGeometry height="96" width="200" x="580" y="280" as="geometry" />
+        </mxCell>
+        <mxCell id="poll_a" parent="poll" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=6;spacingTop=2;overflow=hidden;html=1;whiteSpace=wrap;" value="+ titel: String&lt;br&gt;+ datum: Date&lt;br&gt;+ status: String" vertex="1">
+          <mxGeometry height="68" width="200" y="28" as="geometry" />
+        </mxCell>
+        <mxCell id="restaurant" parent="1" style="swimlane;fontStyle=1;align=center;startSize=28;html=1;whiteSpace=wrap;fillColor=#dae8fc;strokeColor=#6c8ebf;swimlaneFillColor=#ffffff;" value="Restaurant" vertex="1">
+          <mxGeometry height="96" width="200" x="820" y="520" as="geometry" />
+        </mxCell>
+        <mxCell id="restaurant_a" parent="restaurant" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=6;spacingTop=2;overflow=hidden;html=1;whiteSpace=wrap;" value="+ name: String&lt;br&gt;+ adresse: String&lt;br&gt;+ website: String" vertex="1">
+          <mxGeometry height="68" width="200" y="28" as="geometry" />
+        </mxCell>
+        <mxCell id="kueche" parent="1" style="swimlane;fontStyle=1;align=center;startSize=28;html=1;whiteSpace=wrap;fillColor=#dae8fc;strokeColor=#6c8ebf;swimlaneFillColor=#ffffff;" value="Küche" vertex="1">
+          <mxGeometry height="56" width="200" x="820" y="280" as="geometry" />
+        </mxCell>
+        <mxCell id="kueche_a" parent="kueche" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=6;spacingTop=2;overflow=hidden;html=1;whiteSpace=wrap;" value="+ bezeichnung: String" vertex="1">
+          <mxGeometry height="28" width="200" y="28" as="geometry" />
+        </mxCell>
+        <mxCell id="benutzer" parent="1" style="swimlane;fontStyle=1;align=center;startSize=28;html=1;whiteSpace=wrap;fillColor=#dae8fc;strokeColor=#6c8ebf;swimlaneFillColor=#ffffff;" value="Benutzer" vertex="1">
+          <mxGeometry height="96" width="200" x="320" y="80" as="geometry" />
+        </mxCell>
+        <mxCell id="benutzer_a" parent="benutzer" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=6;spacingTop=2;overflow=hidden;html=1;whiteSpace=wrap;" value="+ benutzername: String&lt;br&gt;+ email: String&lt;br&gt;+ istSuperuser: Boolean" vertex="1">
+          <mxGeometry height="68" width="200" y="28" as="geometry" />
+        </mxCell>
+        <mxCell id="stimme" parent="1" style="swimlane;fontStyle=1;align=center;startSize=28;html=1;whiteSpace=wrap;fillColor=#dae8fc;strokeColor=#6c8ebf;swimlaneFillColor=#ffffff;" value="Stimme" vertex="1">
+          <mxGeometry height="56" width="200" x="320" y="540" as="geometry" />
+        </mxCell>
+        <mxCell id="stimme_a" parent="stimme" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=6;spacingTop=2;overflow=hidden;html=1;whiteSpace=wrap;" value="+ zeitpunkt: DateTime" vertex="1">
+          <mxGeometry height="28" width="200" y="28" as="geometry" />
+        </mxCell>
+        <mxCell id="e1" edge="1" parent="1" source="benutzer" style="endArrow=none;html=1;rounded=0;labelBackgroundColor=#ffffff;" target="gruppe" value="ist Mitglied von">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e1s" connectable="0" parent="e1" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" value="*" vertex="1">
+          <mxGeometry relative="1" x="-0.8" as="geometry">
+            <mxPoint x="-12" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e1t" connectable="0" parent="e1" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" value="*" vertex="1">
+          <mxGeometry relative="1" x="0.8" as="geometry">
+            <mxPoint x="-12" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e2" edge="1" parent="1" source="gruppe" style="endArrow=none;html=1;rounded=0;labelBackgroundColor=#ffffff;" target="poll" value="veranstaltet">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2s" connectable="0" parent="e2" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" value="1" vertex="1">
+          <mxGeometry relative="1" x="-0.8" as="geometry">
+            <mxPoint y="-10" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e2t" connectable="0" parent="e2" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" value="0..*" vertex="1">
+          <mxGeometry relative="1" x="0.8" as="geometry">
+            <mxPoint y="-10" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e3" edge="1" parent="1" source="poll" style="endArrow=none;html=1;rounded=0;labelBackgroundColor=#ffffff;" target="restaurant" value="bietet zur Wahl">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e3s" connectable="0" parent="e3" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" value="*" vertex="1">
+          <mxGeometry relative="1" x="-0.8" as="geometry">
+            <mxPoint y="-10" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e3t" connectable="0" parent="e3" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" value="1..*" vertex="1">
+          <mxGeometry relative="1" x="0.8" as="geometry">
+            <mxPoint y="-10" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e4" edge="1" parent="1" source="restaurant" style="endArrow=none;html=1;rounded=0;labelBackgroundColor=#ffffff;" target="kueche" value="gehört zu">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e4s" connectable="0" parent="e4" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" value="*" vertex="1">
+          <mxGeometry relative="1" x="-0.8" as="geometry">
+            <mxPoint y="-10" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e4t" connectable="0" parent="e4" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" value="1" vertex="1">
+          <mxGeometry relative="1" x="0.8" as="geometry">
+            <mxPoint y="-10" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e5" edge="1" parent="1" source="benutzer" style="endArrow=none;html=1;rounded=0;labelBackgroundColor=#ffffff;" target="stimme" value="gibt ab">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e5s" connectable="0" parent="e5" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" value="1" vertex="1">
+          <mxGeometry relative="1" x="-0.9" as="geometry">
+            <mxPoint y="-10" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e5t" connectable="0" parent="e5" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" value="0..*" vertex="1">
+          <mxGeometry relative="1" x="0.9" as="geometry">
+            <mxPoint y="-10" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e6" edge="1" parent="1" source="stimme" style="endArrow=none;html=1;rounded=0;labelBackgroundColor=#ffffff;" target="poll" value="gilt für">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e6s" connectable="0" parent="e6" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" value="0..*" vertex="1">
+          <mxGeometry relative="1" x="-0.8" as="geometry">
+            <mxPoint x="-14" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e6t" connectable="0" parent="e6" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" value="1" vertex="1">
+          <mxGeometry relative="1" x="0.8" as="geometry">
+            <mxPoint x="-14" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e7" edge="1" parent="1" source="stimme" style="endArrow=none;html=1;rounded=0;labelBackgroundColor=#ffffff;" target="restaurant" value="wählt">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e7s" connectable="0" parent="e7" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" value="0..*" vertex="1">
+          <mxGeometry relative="1" x="-0.8" as="geometry">
+            <mxPoint x="14" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e7t" connectable="0" parent="e7" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" value="1" vertex="1">
+          <mxGeometry relative="1" x="0.8" as="geometry">
+            <mxPoint x="14" as="offset" />
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

@@ -1,20 +1,29 @@
 # Break Bread
 
-Break Bread ist eine Web-App, mit der Gruppen ihr gemeinsames Mittagessen organisieren können. Das Projekt entsteht im Kurs Software Engineering Processes mit Python und Django.
+Wo gehen wir heute Mittag essen? Mit Break Bread kann eine Gruppe ihre Restaurantideen an einem Ort sammeln. Die App entsteht im Kurs Software Engineering Processes. Wir verwenden Python, Django und SQLite.
 
-## Aktueller Stand
+## Was schon funktioniert
 
-Bisher sind folgende Funktionen umgesetzt:
+Nach der Registrierung meldest du dich mit deinem Benutzernamen an. Unter **Meine Gruppen** kannst du eine Gruppe erstellen, ihr ein Bild geben und den Einladungscode weitergeben. Wer den Code eingibt, tritt der Gruppe bei und sieht die Mitglieder.
 
-- Registrieren, anmelden und abmelden
-- Gruppen erstellen und Namen bearbeiten
-- Gruppen über einen Einladungscode beitreten
-- Mitglieder einer Gruppe anzeigen
-- Gruppen verlassen
+In der Gruppe findest du **Restaurants verwalten**. Alle Mitglieder können Restaurants hinzufügen, bearbeiten und löschen. Name und Küche sind Pflichtfelder. Adresse und Website kannst du ergänzen.
 
-Nur Mitglieder können auf ihre Gruppen zugreifen. Verlässt das letzte Mitglied eine Gruppe, wird diese gelöscht.
+Wenn das letzte Mitglied austritt, werden die Gruppe und ihre Restaurantliste gelöscht.
 
-Die Oberfläche ist aktuell einfach gehalten. Restaurantverwaltung und Abstimmungen sind als nächste Erweiterungen geplant.
+## Wie wir die Restaurants speichern
+
+Jede Gruppe hat eine eigene Liste. Zwei Gruppen können also beide ein «Café Zürich» eintragen. Innerhalb derselben Gruppe würde «CAFÉ ZÜRICH» aber einen zweiten Eintrag für dasselbe Restaurant ergeben. Darum speichert das [Modell](restaurants/models.py) zusätzlich zum angezeigten Namen eine einheitliche Schreibweise in `name_key`. Die Datenbank erlaubt jede Kombination aus Gruppe und `name_key` nur einmal.
+
+Beim Öffnen einer Liste prüft [get_group_for_member](groups/access.py) die Mitgliedschaft. Auch beim Bearbeiten und Löschen sucht Django das Restaurant nur in dieser Gruppe. Wer eine fremde ID in die URL einsetzt, bekommt eine 404-Seite.
+
+Gruppenbilder liegen lokal in `media/groups/`. Wer die Bildadresse kennt, kann das Bild auf dem Entwicklungsserver direkt öffnen.
+
+## Was noch offen ist
+
+1. Zuerst die offenen Aufgaben im Team verteilen und den [Ablauf mit zwei Konten](#tests) testen. Fehler mit den Schritten zum Nachstellen festhalten.
+2. Für die Abstimmungen klären, ob man seine Stimme ändern darf, was bei Gleichstand passiert und wann sich ein Restaurant löschen lässt.
+3. Vor der Veröffentlichung den Zugriff auf Gruppenbilder einschränken und klären, was mit ersetzten Bildern passiert.
+4. Vor der Abgabe die Installation auf einem zweiten Rechner ausprobieren und die Anleitung ergänzen.
 
 ## Voraussetzungen
 
@@ -71,18 +80,17 @@ Automatisierte Tests ausführen:
 python manage.py test
 ```
 
-Beim letzten automatisierten Durchlauf waren alle 32 Tests erfolgreich.
+### Kurztest mit zwei Konten
 
-Für einen manuellen Test werden zwei Konten benötigt. Das zweite Konto kann in einem privaten Browserfenster verwendet werden:
+Öffne für das zweite Konto ein privates Browserfenster.
 
-1. Erstes Konto registrieren und eine Gruppe erstellen.
-2. Einladungscode kopieren.
-3. Zweites Konto registrieren und mit dem Code beitreten.
-4. Prüfen, ob beide Mitglieder angezeigt werden.
-5. Gruppennamen ändern und die Änderung bei beiden Konten prüfen.
-6. Mit dem zweiten Konto die Gruppe verlassen. Der Zugriff auf die Gruppe darf danach nicht mehr möglich sein.
-7. Mit dem letzten Mitglied die Gruppe verlassen. Die Gruppe muss gelöscht werden.
-8. Abmelden und prüfen, ob die Gruppenliste eine Anmeldung verlangt.
+1. Erstelle mit dem ersten Konto eine Gruppe mit Bild. Prüfe, ob das Bild in der Übersicht erscheint.
+2. Tritt mit dem zweiten Konto per Einladungscode bei. Beide Konten sollten jetzt beide Mitglieder sehen.
+3. Ändere den Gruppennamen und prüfe im anderen Fenster, ob die Änderung nach dem Neuladen sichtbar ist.
+4. Erfasse zwei Restaurants, eines davon mit Adresse und Website. Versuche einen Namen nochmals in Grossbuchstaben einzugeben. Das Formular sollte den Eintrag ablehnen.
+5. Bearbeite mit dem zweiten Konto ein Restaurant und lösche das andere. Prüfe beide Änderungen im ersten Fenster.
+6. Kopiere die Adresse der Restaurantliste. Verlasse mit dem zweiten Konto die Gruppe und öffne die Adresse erneut. Du solltest eine 404-Seite sehen.
+7. Verlasse mit dem ersten Konto ebenfalls die Gruppe. Die Gruppe und das letzte Restaurant sollten gelöscht sein. Nach dem Abmelden sollte die Gruppenübersicht zur Anmeldung führen.
 
 ## Projektstruktur
 
@@ -90,17 +98,9 @@ Für einen manuellen Test werden zwei Konten benötigt. Das zweite Konto kann in
 | ------------ | -------------------------------------- |
 | `accounts/`  | Registrierung, Anmeldung und Abmeldung |
 | `groups/`    | Gruppen und Mitgliedschaften           |
+| `restaurants/` | Restaurants der einzelnen Gruppen |
 | `config/`    | Django-Einstellungen und zentrale URLs |
 | `templates/` | HTML-Vorlagen                          |
 | `static/`    | CSS                                    |
 
 Die SQLite-Datenbank wird lokal erstellt. Sie wird zusammen mit der virtuellen Umgebung und den Python-Cache-Dateien über `.gitignore` vom Repository ausgeschlossen.
-
-# Nächster Push
-
-cd /Users/pegdev/Projects/sep-break-bread
-
-git add static/css/style.css templates/
-git diff --cached --stat
-git commit -m "Frontend strukturieren: Header, Navigation und Gruppenansichten"
-git push
