@@ -1,0 +1,20 @@
+{# Eingabefeld im Pillen-Stil mit Symbol rechts. Parameter: field, icon (user | mail | lock) #}
+<div class="auth-field{% if field.errors %} has-error{% endif %}">
+  <label class="sr-only" for="{{ field.id_for_label }}">{{ field.label }}</label>
+  <div class="auth-input">
+    {{ field }}
+    <svg class="auth-icon" viewBox="0 0 24 24" aria-hidden="true">
+      {% if icon == 'user' %}
+        <path d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9Zm0 2c-4.4 0-8 2.5-8 5.5V21h16v-1.5c0-3-3.6-5.5-8-5.5Z"/>
+      {% elif icon == 'mail' %}
+        <path d="M3 5h18a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Zm9 7.2L4.4 7H4v.6l8 5.4 8-5.4V7h-.4L12 12.2Z"/>
+      {% elif icon == 'key' %}
+        <path d="M14.5 3a5.5 5.5 0 0 0-4.7 8.36L3 18.16V21h2.84l1.5-1.5H10V17h2.5v-2.5h1.14A5.5 5.5 0 1 0 14.5 3Zm0 3a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5Z"/>
+      {% else %}
+        <path d="M17 9V7A5 5 0 0 0 7 7v2H5v12h14V9h-2Zm-8-2a3 3 0 0 1 6 0v2H9V7Zm3 10a2 2 0 1 1 0-4 2 2 0 0 1 0 4Z"/>
+      {% endif %}
+    </svg>
+  </div>
+  {% if field.help_text %}<div class="auth-help">{{ field.help_text }}</div>{% endif %}
+  {% for error in field.errors %}<div class="auth-error">{{ error }}</div>{% endfor %}
+</div>

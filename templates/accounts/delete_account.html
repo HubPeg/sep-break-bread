@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block title %}Konto löschen · Break Bread{% endblock %}
+{% block content %}
+  <h1>Konto löschen</h1>
+  <div class="card form-card danger-card">
+    <h2>Diese Aktion kann nicht rückgängig gemacht werden.</h2>
+    <p>Dein Benutzerkonto, deine Mitgliedschaften und Stimmen werden gelöscht. Gruppen, in denen du das letzte Mitglied bist, werden ebenfalls gelöscht. Gruppen mit weiteren Mitgliedern bleiben für die anderen bestehen.</p>
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {% include 'includes/form_fields.html' %}
+      <div class="actions">
+        <a class="btn btn-outline" href="{% url 'profile' %}">Abbrechen</a>
+        <button type="submit" class="btn btn-danger">Konto endgültig löschen</button>
+      </div>
+    </form>
+  </div>
+{% endblock %}

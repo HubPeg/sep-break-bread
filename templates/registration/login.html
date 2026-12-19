@@ -1,14 +1,24 @@
 {% extends 'base.html' %}
-{% block title %}Anmelden · Break Bread{% endblock %}
-{% block content %}
-<section class="panel auth-panel">
-  <h1>Anmelden</h1>
-  <p class="muted">Melde dich an, um deine Mittagsgruppen zu öffnen.</p>
-  <form method="post">{% csrf_token %}
-    {{ form.as_p }}
-    {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
-    <button class="button" type="submit">Anmelden</button>
-  </form>
-  <p class="form-footer">Noch kein Konto? <a href="{% url 'signup' %}">Registrieren</a></p>
-</section>
+{% block title %}Login · Break Bread{% endblock %}
+{% block body_class %}auth-page{% endblock %}
+{# Eigenes Design mit Hintergrundbild und ohne Topbar #}
+{% block header %}{% endblock %}
+{% block layout %}
+<main class="auth-wrap">
+  {% for message in messages %}<div class="alert {{ message.tags }}">{{ message }}</div>{% endfor %}
+  <div class="auth-card">
+    <a class="auth-brand" href="{% url 'home' %}">Break Bread</a>
+    <h1>Login</h1>
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {% for error in form.non_field_errors %}<div class="auth-alert">{{ error }}</div>{% endfor %}
+      {% include 'includes/auth_field.html' with field=form.username icon='user' %}
+      {% include 'includes/auth_field.html' with field=form.password icon='lock' %}
+      <input type="hidden" name="next" value="{{ next }}">
+      <button type="submit" class="auth-button">Anmelden</button>
+    </form>
+    <p class="auth-switch">Noch kein Konto? <a href="{% url 'signup' %}">Registrieren</a></p>
+    <p class="auth-switch"><a href="{% url 'password_recovery' %}">Passwort vergessen?</a></p>
+  </div>
+</main>
 {% endblock %}

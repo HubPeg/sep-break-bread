@@ -3,41 +3,59 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#023e8a">
   <title>{% block title %}Break Bread{% endblock %}</title>
-  <link rel="stylesheet" href="{% static 'css/style.css' %}?v=3">
+  <link rel="icon" type="image/svg+xml" href="{% static 'img/favicon.svg' %}">
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
 </head>
-<body>
-  <header class="header">
-    <div class="header-inner">
-      <a class="brand" href="{% url 'home' %}">Break Bread</a>
-      <div class="header-actions">
-        {% if user.is_authenticated %}
-          <span class="username">{{ user.username }}</span>
-          <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="button secondary" type="submit">Abmelden</button></form>
-        {% else %}
-          <a href="{% url 'login' %}">Anmelden</a>
-          <a href="{% url 'signup' %}">Registrieren</a>
-        {% endif %}
-      </div>
-    </div>
+<body class="{% block body_class %}{% endblock %}">
+  {% block header %}
+  <header class="topbar">
+    <a class="brand" href="{% url 'home' %}">Break Bread</a>
+    <nav class="topbar-nav">
+      {% if user.is_authenticated %}
+        <a class="user-name" href="{% url 'profile' %}">{{ user.username }}</a>
+      {% else %}
+        <a href="{% url 'home' %}">Login</a>
+      {% endif %}
+    </nav>
   </header>
-  <div class="layout{% if not user.is_authenticated %} guest-layout{% endif %}">
+  {% endblock %}
+
+  {% block layout %}
+  <div class="layout">
     {% if user.is_authenticated %}
-    <aside class="sidebar">
-      <p class="nav-heading">Mittagsgruppen</p>
-      {% with current=request.resolver_match.view_name %}
-      <nav aria-label="Gruppen-Navigation">
-        <a href="{% url 'groups:list' %}"{% if current == 'groups:list' or current == 'groups:detail' or current == 'groups:edit' %} aria-current="page"{% endif %}>Meine Gruppen</a>
-        <a href="{% url 'groups:create' %}"{% if current == 'groups:create' %} aria-current="page"{% endif %}>Gruppe erstellen</a>
-        <a href="{% url 'groups:join' %}"{% if current == 'groups:join' %} aria-current="page"{% endif %}>Gruppe beitreten</a>
-      </nav>
-      {% endwith %}
-    </aside>
+      <aside class="sidebar" aria-label="Gruppen-Navigation">
+        <p class="sidebar-title">Meine Gruppen</p>
+        <ul class="sidebar-groups">
+          {% for g in sidebar_groups %}
+            <li>
+              <a class="sidebar-group{% if g.pk == current_group_id and current_section == 'groups' %} active{% endif %}"
+                 href="{% url 'groups:detail' g.pk %}">{{ g.name }}</a>
+              <ul class="sidebar-sub">
+                <li><a class="{% if g.pk == current_group_id and current_section == 'restaurants' %}active{% endif %}"
+                       href="{% url 'restaurants:list' g.pk %}">Restaurants</a></li>
+              </ul>
+            </li>
+          {% empty %}
+            <li class="sidebar-empty">Noch keine Gruppe</li>
+          {% endfor %}
+        </ul>
+        <div class="sidebar-actions">
+          <a href="{% url 'groups:create' %}">+ Gruppe erstellen</a>
+          <a href="{% url 'groups:join' %}">+ Gruppe beitreten</a>
+        </div>
+      </aside>
     {% endif %}
-    <main class="content" id="main">
-      {% for message in messages %}<div class="message" role="status">{{ message }}</div>{% endfor %}
-      {% block content %}{% endblock %}
+    <main class="content">
+      <div class="content-inner">
+        {% for message in messages %}
+          <div class="alert {{ message.tags }}">{{ message }}</div>
+        {% endfor %}
+        {% block content %}{% endblock %}
+      </div>
     </main>
   </div>
+  {% endblock %}
 </body>
 </html>

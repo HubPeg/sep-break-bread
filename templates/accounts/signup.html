@@ -1,10 +1,23 @@
 {% extends 'base.html' %}
 {% block title %}Registrieren · Break Bread{% endblock %}
-{% block content %}
-<section class="panel auth-panel">
-  <h1>Registrieren</h1>
-  <p class="muted">Erstelle ein Konto für deine Mittagsrunde.</p>
-  <form method="post">{% csrf_token %}{{ form.as_p }}<button class="button" type="submit">Konto erstellen</button></form>
-  <p class="form-footer">Bereits registriert? <a href="{% url 'login' %}">Anmelden</a></p>
-</section>
+{% block body_class %}auth-page{% endblock %}
+{# Eigenes Design mit Hintergrundbild und ohne Topbar #}
+{% block header %}{% endblock %}
+{% block layout %}
+<main class="auth-wrap">
+  <div class="auth-card">
+    <a class="auth-brand" href="{% url 'home' %}">Break Bread</a>
+    <h1>Registrieren</h1>
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {% for error in form.non_field_errors %}<div class="auth-alert">{{ error }}</div>{% endfor %}
+      {% include 'includes/auth_field.html' with field=form.username icon='user' %}
+      {% include 'includes/auth_field.html' with field=form.email icon='mail' %}
+      {% include 'includes/auth_field.html' with field=form.password1 icon='lock' %}
+      {% include 'includes/auth_field.html' with field=form.password2 icon='lock' %}
+      <button type="submit" class="auth-button">Konto erstellen</button>
+    </form>
+    <p class="auth-switch">Schon ein Konto? <a href="{% url 'home' %}">Login</a></p>
+  </div>
+</main>
 {% endblock %}
