@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block title %}Restaurant löschen · {{ group.name }}{% endblock %}
+{% block content %}
+  <p class="breadcrumb"><a href="{% url 'restaurants:list' group.pk %}">← Restaurants</a></p>
+  <h1>Restaurant löschen</h1>
+  <div class="card form-card">
+    <p>Soll «{{ restaurant.name }}» wirklich gelöscht werden?</p>
+    <form method="post">
+      {% csrf_token %}
+      <div class="actions">
+        <button type="submit" class="btn btn-danger">Löschen</button>
+        <a class="btn btn-ghost-dark" href="{% url 'restaurants:list' group.pk %}">Abbrechen</a>
+      </div>
+    </form>
+  </div>
+{% endblock %}

@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% block title %}Restaurants · {{ group.name }}{% endblock %}
+{% block content %}
+  <p class="breadcrumb"><a href="{% url 'groups:detail' group.pk %}">← {{ group.name }}</a></p>
+  <h1>Restaurants</h1>
+  <div class="actions page-actions">
+    <a class="btn btn-primary" href="{% url 'restaurants:create' group.pk %}">Restaurant hinzufügen</a>
+  </div>
+
+  {% if restaurants %}
+    <div class="card-grid card-grid-wide">
+      {% for restaurant in restaurants %}
+        <article class="card media-card">
+          {% include 'includes/card_image.html' with image=restaurant.image name=restaurant.name %}
+          <div class="card-body">
+            <h2 class="card-title">{{ restaurant.name }}</h2>
+            <p class="card-meta">{{ restaurant.get_cuisine_display }}{% if restaurant.walking_minutes is not None %} · {{ restaurant.walking_minutes }} Min.{% endif %}</p>
+            <div class="card-links">
+              <a href="{% url 'restaurants:edit' group.pk restaurant.pk %}">Bearbeiten</a>
+              <a class="danger" href="{% url 'restaurants:delete' group.pk restaurant.pk %}">Löschen</a>
+            </div>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="card empty">Noch keine Restaurants erfasst.</div>
+  {% endif %}
+{% endblock %}

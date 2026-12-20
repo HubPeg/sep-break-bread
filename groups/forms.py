@@ -1,5 +1,15 @@
 from django import forms
+
 from .models import INVITE_CODE_LENGTH, LunchGroup
+
+MAX_IMAGE_MB = 5
+
+
+def check_image_size(image):
+    """Bilder grösser als MAX_IMAGE_MB ablehnen (wird von Gruppen und Restaurants genutzt)."""
+    if image and hasattr(image, 'size') and image.size > MAX_IMAGE_MB * 1024 * 1024:
+        raise forms.ValidationError(f'Das Bild darf höchstens {MAX_IMAGE_MB} MB gross sein.')
+    return image
 
 
 class LunchGroupForm(forms.ModelForm):
@@ -7,6 +17,9 @@ class LunchGroupForm(forms.ModelForm):
         model = LunchGroup
         fields = ['name', 'image']
         labels = {'name': 'Name der Gruppe', 'image': 'Gruppenbild (optional)'}
+
+    def clean_image(self):
+        return check_image_size(self.cleaned_data.get('image'))
 
 
 class JoinGroupForm(forms.Form):

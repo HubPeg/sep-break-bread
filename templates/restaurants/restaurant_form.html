@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block title %}Restaurant · {{ group.name }}{% endblock %}
+{% block content %}
+  <p class="breadcrumb"><a href="{% url 'restaurants:list' group.pk %}">← Restaurants</a></p>
+  <h1>{% if restaurant %}Restaurant bearbeiten{% else %}Restaurant hinzufügen{% endif %}</h1>
+  <div class="card form-card">
+    <form method="post" enctype="multipart/form-data" novalidate>
+      {% csrf_token %}
+      {% include 'includes/form_fields.html' %}
+      <div class="actions">
+        <button type="submit" class="btn btn-primary">Speichern</button>
+        <a class="btn btn-ghost-dark" href="{% url 'restaurants:list' group.pk %}">Abbrechen</a>
+      </div>
+    </form>
+  </div>
+
+{% endblock %}

@@ -1,100 +1,166 @@
-from django.contrib.auth import get_user_model
-from django.test import TestCase
-from django.urls import reverse
+"""Tests für Feature 2 «Restaurants der Gruppe verwalten»."""
+import shutil
+import tempfile
 
-from groups.models import LunchGroup
+from django.contrib.auth import get_user_model
+from django.core.files.uploadedfile import SimpleUploadedFile
+from django.test import TestCase, override_settings
+from django.urls import reverse
+from django.utils import timezone
+
+from groups.models import LunchGroup, Membership
 
 from .models import Restaurant
 
+User = get_user_model()
 
-class RestaurantTests(TestCase):
-    @classmethod
-    def setUpTestData(cls):
-        cls.user = get_user_model().objects.create_user('anna')
-        cls.group = LunchGroup.objects.create(name='Mittagsrunde')
-        cls.group.members.add(cls.user)
-        cls.other = LunchGroup.objects.create(name='Andere Gruppe')
-        cls.data = {'name': 'Café Zürich', 'cuisine': 'Schweizerisch'}
-        cls.restaurant = Restaurant.objects.create(group=cls.group, **cls.data)
+# Kleinstes gültiges GIF-Bild (1x1 Pixel) für Upload-Tests
+TINY_GIF = (
+    b'GIF89a\x01\x00\x01\x00\x80\x00\x00\x00\x00\x00\xff\xff\xff!\xf9\x04\x01\x00\x00\x00\x00'
+    b',\x00\x00\x00\x00\x01\x00\x01\x00\x00\x02\x02D\x01\x00;'
+)
 
+
+def restaurant_data(name='Pizzeria Roma', **extra):
+    data = {'name': name, 'cuisine': 'italian', 'walking_minutes': ''}
+    data.update(extra)
+    return data
+
+
+class RestaurantTestCase(TestCase):
     def setUp(self):
-        self.client.force_login(self.user)
+        self.anna = User.objects.create_user('anna', password='pw')
+        self.group = LunchGroup.objects.create(name='BWI Mittagsrunde', created_by=self.anna)
+        Membership.objects.create(user=self.anna, group=self.group)
+        self.client.force_login(self.anna)
 
-    def url(self, action, *args, group=None):
-        return reverse('restaurants:' + action, args=[(group or self.group).pk, *args])
+    def create_url(self, group=None):
+        return reverse('restaurants:create', args=[(group or self.group).pk])
 
-    def test_group_links_to_list(self):
-        page = self.client.get(reverse('groups:detail', args=[self.group.pk]))
-        self.assertContains(page, self.url('list'))
+    def list_url(self):
+        return reverse('restaurants:list', args=[self.group.pk])
 
-    def test_create(self):
-        self.assertContains(self.client.get(self.url('create')), 'Küche')
-        data = dict(self.data, name='Roma', website='https://example.org', address='Bahnhof 1')
-        page = self.client.post(self.url('create'), data, follow=True)
-        self.assertContains(page, 'Bahnhof 1')
-        self.assertContains(page, 'https://example.org')
-        self.assertEqual(self.group.restaurants.get(name='Roma').created_by, self.user)
 
-    def test_required_fields(self):
-        response = self.client.post(self.url('create'), {})
-        self.assertEqual(set(response.context['form'].errors), {'name', 'cuisine'})
+class RestaurantTests(RestaurantTestCase):
+    def test_add_restaurant(self):
+        response = self.client.post(self.create_url(), restaurant_data(cuisine='asian', walking_minutes='7'))
+        self.assertRedirects(response, self.list_url())
+        restaurant = Restaurant.objects.get(name='Pizzeria Roma')
+        self.assertEqual(restaurant.group, self.group)
+        self.assertEqual(restaurant.created_by, self.anna)
+        self.assertEqual(restaurant.cuisine, 'asian')
+        self.assertEqual(restaurant.walking_minutes, 7)
 
-    def test_invalid_website(self):
-        response = self.client.post(self.url('create'), dict(self.data, name='Roma', website='falsch'))
-        self.assertIn('website', response.context['form'].errors)
+    def test_name_is_required_other_fields_optional(self):
+        self.client.post(self.create_url(), restaurant_data(name='Mensa'))
+        self.assertTrue(Restaurant.objects.filter(name='Mensa').exists())
+        self.client.post(self.create_url(), restaurant_data(name='', walking_minutes='5'))
+        self.assertEqual(Restaurant.objects.count(), 1)
 
-    def test_duplicate_unicode(self):
-        response = self.client.post(self.url('create'), dict(self.data, name=' CAFÉ ZÜRICH '))
-        self.assertContains(response, 'bereits ein Restaurant')
-        self.assertEqual(self.group.restaurants.count(), 1)
-
-    def test_same_name_in_different_group(self):
-        self.other.members.add(self.user)
-        self.client.post(self.url('create', group=self.other), self.data)
-        self.assertTrue(self.other.restaurants.exists())
-
-    def test_edit(self):
-        url = self.url('edit', self.restaurant.pk)
-        self.assertContains(self.client.get(url), 'Café Zürich')
-        self.client.post(url, dict(self.data, address='Markt 2'))
-        self.restaurant.refresh_from_db()
-        self.assertEqual(self.restaurant.address, 'Markt 2')
-
-    def test_rename_to_existing_name(self):
-        other = self.group.restaurants.create(name='Roma', cuisine='Italienisch')
-        response = self.client.post(self.url('edit', other.pk), self.data)
-        self.assertIn('name', response.context['form'].errors)
-        other.refresh_from_db()
-        self.assertEqual(other.name, 'Roma')
-
-    def test_partial_rename_updates_name_key(self):
-        self.restaurant.name = 'Bistro Zürich'
-        self.restaurant.save(update_fields=['name'])
-        self.restaurant.refresh_from_db()
-        self.assertEqual(self.restaurant.name_key, 'bistro zürich')
-
-    def test_delete_requires_post(self):
-        url = self.url('delete', self.restaurant.pk)
-        self.assertEqual(self.client.get(url).status_code, 405)
-        self.assertRedirects(self.client.post(url), self.url('list'))
-        self.assertFalse(self.group.restaurants.exists())
-
-    def test_foreign_restaurant(self):
-        foreign = Restaurant.objects.create(group=self.other, name='Fremd', cuisine='Andere')
-        self.assertNotContains(self.client.get(self.url('list')), 'Fremd')
-        for action in ('edit', 'delete'):
-            self.assertEqual(self.client.post(self.url(action, foreign.pk), self.data).status_code, 404)
-
-    def test_non_member(self):
-        self.group.members.remove(self.user)
-        for url in (self.url('list'), self.url('create'), self.url('edit', self.restaurant.pk),
-                    self.url('delete', self.restaurant.pk)):
-            self.assertEqual(self.client.post(url, self.data).status_code, 404)
-
-    def test_login_required(self):
-        self.client.logout()
-        self.assertEqual(self.client.get(self.url('list')).status_code, 302)
-
-    def test_last_member_leaves(self):
-        self.client.post(reverse('groups:leave', args=[self.group.pk]))
+    def test_invalid_cuisine_is_rejected(self):
+        self.client.post(self.create_url(), restaurant_data(cuisine='mars'))
         self.assertFalse(Restaurant.objects.exists())
+
+    def test_list_shows_restaurants_with_details(self):
+        Restaurant.objects.create(group=self.group, name='Ayverdi', cuisine='kebab', walking_minutes=15)
+        Restaurant.objects.create(group=self.group, name='Mensa', cuisine='canteen')
+        response = self.client.get(self.list_url())
+        self.assertContains(response, '<h2 class="card-title">Ayverdi</h2>', html=True)
+        self.assertContains(response, '<p class="card-meta">Kebab · 15 Min.</p>', html=True)
+        self.assertContains(response, '<p class="card-meta">Mensa/Kantine</p>', html=True)  # ohne Gehzeit
+
+    def test_duplicate_name_in_same_group_is_rejected(self):
+        Restaurant.objects.create(group=self.group, name='Pizzeria Roma')
+        response = self.client.post(self.create_url(), restaurant_data(name='pizzeria roma'))
+        self.assertContains(response, 'Dieses Restaurant gibt es in der Gruppe bereits.')
+        self.assertEqual(Restaurant.objects.count(), 1)
+
+    def test_same_name_allowed_in_other_group(self):
+        other = LunchGroup.objects.create(name='Andere Gruppe')
+        Restaurant.objects.create(group=other, name='Pizzeria Roma')
+        self.client.post(self.create_url(), restaurant_data())
+        self.assertEqual(Restaurant.objects.filter(name='Pizzeria Roma').count(), 2)
+
+    def test_edit_page_without_image_opens(self):
+        restaurant = Restaurant.objects.create(group=self.group, name='Ohne Bild')
+        response = self.client.get(reverse('restaurants:edit', args=[self.group.pk, restaurant.pk]))
+        self.assertEqual(response.status_code, 200)
+        self.assertNotContains(response, 'Bild entfernen')
+
+    def test_edit_restaurant(self):
+        restaurant = Restaurant.objects.create(group=self.group, name='Pizzeria Roma')
+        self.client.post(reverse('restaurants:edit', args=[self.group.pk, restaurant.pk]), restaurant_data(
+            name='Pizzeria Roma Nord', cuisine='asian', walking_minutes='3',
+        ))
+        restaurant.refresh_from_db()
+        self.assertEqual(restaurant.name, 'Pizzeria Roma Nord')
+        self.assertEqual(restaurant.cuisine, 'asian')
+        self.assertEqual(restaurant.walking_minutes, 3)
+
+    def test_delete_needs_confirmation(self):
+        restaurant = Restaurant.objects.create(group=self.group, name='Pizzeria Roma')
+        url = reverse('restaurants:delete', args=[self.group.pk, restaurant.pk])
+        response = self.client.get(url)
+        self.assertContains(response, 'wirklich gelöscht')
+        self.assertTrue(Restaurant.objects.filter(pk=restaurant.pk).exists())
+        self.client.post(url)
+        self.assertFalse(Restaurant.objects.filter(pk=restaurant.pk).exists())
+
+    def test_walking_time_is_limited(self):
+        response = self.client.post(self.create_url(), restaurant_data(walking_minutes='999'))
+        self.assertContains(response, 'Die Gehzeit darf höchstens 120 Minuten betragen.')
+        self.assertFalse(Restaurant.objects.exists())
+        self.client.post(self.create_url(), restaurant_data(walking_minutes='120'))
+        self.assertEqual(Restaurant.objects.get().walking_minutes, 120)
+
+    def test_non_member_cannot_see_or_add(self):
+        self.client.force_login(User.objects.create_user('carla', password='pw'))
+        self.assertEqual(self.client.get(self.list_url()).status_code, 404)
+        response = self.client.post(self.create_url(), restaurant_data(name='Hack'))
+        self.assertEqual(response.status_code, 404)
+        self.assertFalse(Restaurant.objects.exists())
+
+    def test_restaurant_of_other_group_not_reachable_via_own_group(self):
+        other = LunchGroup.objects.create(name='Andere Gruppe')
+        foreign = Restaurant.objects.create(group=other, name='Fremd')
+        response = self.client.post(reverse('restaurants:delete', args=[self.group.pk, foreign.pk]))
+        self.assertEqual(response.status_code, 404)
+        self.assertTrue(Restaurant.objects.filter(pk=foreign.pk).exists())
+
+
+class RestaurantImageTests(RestaurantTestCase):
+    def setUp(self):
+        super().setUp()
+        self.media = tempfile.mkdtemp()
+        self.override = override_settings(MEDIA_ROOT=self.media)
+        self.override.enable()
+
+    def tearDown(self):
+        self.override.disable()
+        shutil.rmtree(self.media, ignore_errors=True)
+
+    def test_upload_image(self):
+        image = SimpleUploadedFile('roma.gif', TINY_GIF, content_type='image/gif')
+        self.client.post(self.create_url(), {**restaurant_data(), 'image': image})
+        restaurant = Restaurant.objects.get(name='Pizzeria Roma')
+        self.assertTrue(restaurant.image.name.startswith('restaurants/'))
+        self.assertContains(self.client.get(self.list_url()), restaurant.image.url)
+
+    def test_non_image_file_is_rejected(self):
+        fake = SimpleUploadedFile('virus.gif', b'kein bild', content_type='image/gif')
+        self.client.post(self.create_url(), {**restaurant_data(), 'image': fake})
+        self.assertFalse(Restaurant.objects.exists())
+
+    def test_without_image_a_placeholder_is_shown(self):
+        Restaurant.objects.create(group=self.group, name='Mensa')
+        self.assertContains(self.client.get(self.list_url()), 'card-image placeholder')
+
+    def test_remove_image(self):
+        image = SimpleUploadedFile('roma.gif', TINY_GIF, content_type='image/gif')
+        self.client.post(self.create_url(), {**restaurant_data(), 'image': image})
+        restaurant = Restaurant.objects.get()
+        edit_url = reverse('restaurants:edit', args=[self.group.pk, restaurant.pk])
+        self.assertContains(self.client.get(edit_url), 'Bild entfernen')
+        self.client.post(edit_url, {**restaurant_data(), 'image-clear': 'on'})
+        restaurant.refresh_from_db()
+        self.assertFalse(restaurant.image)

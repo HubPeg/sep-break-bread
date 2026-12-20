@@ -1,0 +1,6 @@
+{# Bild oben auf einer Karte. Ohne Bild: blaue Fläche mit Anfangsbuchstaben. Parameter: image, name #}
+{% if image %}
+  <img class="card-image" src="{{ image.url }}" alt="{{ name }}" loading="lazy">
+{% else %}
+  <div class="card-image placeholder" aria-hidden="true">{{ name|slice:":1"|upper }}</div>
+{% endif %}
