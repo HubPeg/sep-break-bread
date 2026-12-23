@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block title %}Abstimmung abschliessen · {{ group.name }}{% endblock %}
+{% block content %}
+  <p class="breadcrumb"><a href="{% url 'polls:detail' group.pk poll.pk %}">← Abstimmung</a></p>
+  <h1>Abstimmung abschliessen</h1>
+  <div class="card form-card">
+    <p>Soll die Abstimmung für das Mittagessen am {{ poll.date|date:"d.m.Y" }} wirklich jetzt abgeschlossen werden?</p>
+    <p class="muted">Danach kann niemand mehr abstimmen oder seine Stimme ändern. Das Ergebnis ist endgültig, wieder öffnen ist nicht möglich.</p>
+    <form method="post">
+      {% csrf_token %}
+      <div class="actions">
+        <button type="submit" class="btn btn-danger">Abschliessen</button>
+        <a class="btn btn-ghost-dark" href="{% url 'polls:detail' group.pk poll.pk %}">Abbrechen</a>
+      </div>
+    </form>
+  </div>
+{% endblock %}

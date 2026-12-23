@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% block title %}Abstimmungen · {{ group.name }}{% endblock %}
+{% block content %}
+  <p class="breadcrumb"><a href="{% url 'groups:detail' group.pk %}">← {{ group.name }}</a></p>
+  <h1>Abstimmungen</h1>
+  <div class="actions page-actions">
+    <a class="btn btn-primary" href="{% url 'polls:create' group.pk %}">Neue Abstimmung</a>
+  </div>
+  {% if polls %}
+    <ul class="card-list">
+      {% for poll in polls %}
+        <li>
+          <a class="card card-link poll-row" href="{% url 'polls:detail' group.pk poll.pk %}">
+            <span>Mittagessen am {{ poll.date|date:"d.m.Y" }}{% if not poll.is_open %} <span class="muted">· geschlossen</span>{% endif %}</span>
+            <span class="poll-badges">
+              <span class="badge">{{ poll.vote_count }} Stimme{{ poll.vote_count|pluralize:"n" }}</span>
+            </span>
+          </a>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <div class="card empty">Noch keine Abstimmungen. Starte die erste!</div>
+  {% endif %}
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block title %}Neue Abstimmung · {{ group.name }}{% endblock %}
+{% block content %}
+  <p class="breadcrumb"><a href="{% url 'polls:list' group.pk %}">← Abstimmungen</a></p>
+  <h1>Neue Abstimmung</h1>
+  <div class="card form-card">
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {% include 'includes/form_fields.html' %}
+      <div class="actions">
+        <button type="submit" class="btn btn-primary">Abstimmung starten</button>
+        <a class="btn btn-ghost-dark" href="{% url 'polls:list' group.pk %}">Abbrechen</a>
+      </div>
+    </form>
+  </div>
+{% endblock %}

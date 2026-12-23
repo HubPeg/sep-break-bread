@@ -9,6 +9,7 @@ from django.urls import reverse
 from django.utils import timezone
 
 from groups.models import LunchGroup, Membership
+from polls.models import Poll, Vote
 
 from .models import Restaurant
 
@@ -112,6 +113,18 @@ class RestaurantTests(RestaurantTestCase):
         self.assertFalse(Restaurant.objects.exists())
         self.client.post(self.create_url(), restaurant_data(walking_minutes='120'))
         self.assertEqual(Restaurant.objects.get().walking_minutes, 120)
+
+    def test_restaurant_in_poll_cannot_be_deleted(self):
+        roma = Restaurant.objects.create(group=self.group, name='Pizzeria Roma')
+        thai = Restaurant.objects.create(group=self.group, name='Thai Garden')
+        poll = Poll.objects.create(group=self.group, date=timezone.localdate())
+        poll.options.set([roma, thai])
+        Vote.objects.create(poll=poll, user=self.anna, restaurant=roma)
+        url = reverse('restaurants:delete', args=[self.group.pk, roma.pk])
+        response = self.client.post(url, follow=True)
+        self.assertContains(response, 'kommt in einer Abstimmung vor und kann deshalb nicht gelöscht werden.')
+        self.assertTrue(Restaurant.objects.filter(pk=roma.pk).exists())
+        self.assertEqual(poll.votes.count(), 1)
 
     def test_non_member_cannot_see_or_add(self):
         self.client.force_login(User.objects.create_user('carla', password='pw'))

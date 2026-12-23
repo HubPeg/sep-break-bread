@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+{% block title %}Abstimmung {{ poll.date|date:"d.m.Y" }} · {{ group.name }}{% endblock %}
+{% block content %}
+  <p class="breadcrumb"><a href="{% url 'polls:list' group.pk %}">← Abstimmungen</a></p>
+  <h1>Mittagessen am {{ poll.date|date:"d.m.Y" }}</h1>
+  <p class="muted">Erstellt von {{ poll.created_by.username|default:"gelöschtem Konto" }}</p>
+
+  {% if poll.is_open %}
+  <section class="card">
+    <h2>Abstimmen</h2>
+    {% if own_vote %}
+      <p>Du hast für <strong>{{ own_vote.restaurant.name }}</strong> gestimmt. Du kannst deine Wahl ändern.</p>
+    {% endif %}
+    <form method="post" action="{% url 'polls:vote' group.pk poll.pk %}" novalidate>
+      {% csrf_token %}
+      {% include 'includes/form_fields.html' %}
+      <button type="submit" class="btn btn-primary">{% if own_vote %}Stimme ändern{% else %}Abstimmen{% endif %}</button>
+    </form>
+    {% if can_close %}
+      <div class="actions close-action">
+        <a class="btn btn-danger-outline" href="{% url 'polls:close' group.pk poll.pk %}">Abstimmung jetzt abschliessen</a>
+      </div>
+    {% endif %}
+  </section>
+  {% else %}
+  <section class="card">
+    <h2>Abstimmung geschlossen</h2>
+    {% if poll.closed_early %}
+      <p class="muted">Vorzeitig abgeschlossen von {{ poll.closed_by.username|default:"gelöschtem Konto" }} am {{ poll.closed_at|date:"d.m.Y, H:i" }}. Das Ergebnis ist endgültig.</p>
+    {% else %}
+      <p class="muted">Das Mittagessen ist vorbei, es kann nicht mehr abgestimmt werden.</p>
+    {% endif %}
+    {% if own_vote %}
+      <p>Du hast für <strong>{{ own_vote.restaurant.name }}</strong> gestimmt.</p>
+    {% endif %}
+  </section>
+  {% endif %}
+
+  <section class="card">
+    <h2>Ergebnis <span class="badge">{{ total_votes }} Stimme{{ total_votes|pluralize:"n" }}</span></h2>
+    {% if winners %}
+      <p class="winner">{% if poll.is_open %}Aktuell vorne{% else %}Gewinner{% endif %}: {% for r in winners %}<strong>{{ r.name }}</strong>{% if not forloop.last %}, {% endif %}{% endfor %}
+        {% if winners|length > 1 %}(Gleichstand){% endif %}</p>
+    {% else %}
+      <p class="muted">Noch keine Stimmen.</p>
+    {% endif %}
+    <ul class="results">
+      {% for restaurant in results %}
+        <li>
+          <div class="result-label"><span>{{ restaurant.name }}</span><span>{{ restaurant.num_votes }}</span></div>
+          <progress max="{{ total_votes|default:1 }}" value="{{ restaurant.num_votes }}">{{ restaurant.num_votes }}</progress>
+        </li>
+      {% endfor %}
+    </ul>
+  </section>
+{% endblock %}

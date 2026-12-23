@@ -54,6 +54,13 @@ def restaurant_edit(request, group_id, pk):
 def restaurant_delete(request, group_id, pk):
     group = get_group_for_member(request.user, group_id)
     restaurant = get_object_or_404(Restaurant, pk=pk, group=group)
+    if restaurant.polls.exists():
+        # Sonst würden Stimmen und Ergebnisse bestehender Abstimmungen nachträglich verändert.
+        messages.error(
+            request,
+            f'«{restaurant.name}» kommt in einer Abstimmung vor und kann deshalb nicht gelöscht werden.',
+        )
+        return redirect('restaurants:list', group_id=group.pk)
     if request.method == 'POST':
         restaurant.delete()
         messages.success(request, f'Restaurant «{restaurant.name}» wurde gelöscht.')

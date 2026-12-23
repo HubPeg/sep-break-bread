@@ -33,6 +33,8 @@
               <a class="sidebar-group{% if g.pk == current_group_id and current_section == 'groups' %} active{% endif %}"
                  href="{% url 'groups:detail' g.pk %}">{{ g.name }}</a>
               <ul class="sidebar-sub">
+                <li><a class="{% if g.pk == current_group_id and current_section == 'polls' %}active{% endif %}"
+                       href="{% url 'polls:list' g.pk %}">Abstimmungen</a></li>
                 <li><a class="{% if g.pk == current_group_id and current_section == 'restaurants' %}active{% endif %}"
                        href="{% url 'restaurants:list' g.pk %}">Restaurants</a></li>
               </ul>
