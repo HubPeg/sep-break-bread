@@ -1,13 +1,16 @@
 {% extends 'base.html' %}
 {% block title %}{% if group %}Gruppe bearbeiten{% else %}Gruppe erstellen{% endif %} · Break Bread{% endblock %}
 {% block content %}
-<p class="breadcrumb"><a href="{% url 'groups:list' %}">← Meine Gruppen</a></p>
-<section class="panel form-panel">
+  {% if group %}<p class="breadcrumb"><a href="{% url 'groups:detail' group.pk %}">← {{ group.name }}</a></p>{% endif %}
   <h1>{% if group %}Gruppe bearbeiten{% else %}Gruppe erstellen{% endif %}</h1>
-  <p class="muted">Gib deiner Mittagsrunde einen Namen und optional ein Bild.</p>
-  <form method="post" enctype="multipart/form-data">{% csrf_token %}{{ form.as_p }}
-    <div class="form-actions"><button class="button" type="submit">Speichern</button>
-    {% if group %}<a href="{% url 'groups:detail' group.pk %}">Abbrechen</a>{% else %}<a href="{% url 'groups:list' %}">Abbrechen</a>{% endif %}</div>
-  </form>
-</section>
+  <div class="card form-card">
+    <form method="post" enctype="multipart/form-data" novalidate>
+      {% csrf_token %}
+      {% include 'includes/form_fields.html' %}
+      <div class="actions">
+        <button type="submit" class="btn btn-primary">{% if group %}Speichern{% else %}Erstellen{% endif %}</button>
+        <a class="btn btn-ghost-dark" href="{% if group %}{% url 'groups:detail' group.pk %}{% else %}{% url 'groups:list' %}{% endif %}">Abbrechen</a>
+      </div>
+    </form>
+  </div>
 {% endblock %}

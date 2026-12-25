@@ -1,12 +1,16 @@
 {% extends 'base.html' %}
 {% block title %}Gruppe beitreten · Break Bread{% endblock %}
 {% block content %}
-<p class="breadcrumb"><a href="{% url 'groups:list' %}">← Meine Gruppen</a></p>
-<section class="panel form-panel">
   <h1>Gruppe beitreten</h1>
-  <p class="muted">Gib den Einladungscode deiner Mittagsgruppe ein.</p>
-  <form method="post">{% csrf_token %}{{ form.as_p }}
-    <div class="form-actions"><button class="button" type="submit">Beitreten</button><a href="{% url 'groups:list' %}">Abbrechen</a></div>
-  </form>
-</section>
+  <div class="card form-card">
+    <p class="muted">Gib den 8-stelligen Einladungscode ein, den du von der Gruppe erhalten hast.</p>
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {% include 'includes/form_fields.html' %}
+      <div class="actions">
+        <button type="submit" class="btn btn-primary">Beitreten</button>
+        <a class="btn btn-ghost-dark" href="{% url 'groups:list' %}">Abbrechen</a>
+      </div>
+    </form>
+  </div>
 {% endblock %}

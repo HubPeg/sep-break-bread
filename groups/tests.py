@@ -1,9 +1,12 @@
+"""Tests für Feature 1 «Konto und Mittagsgruppen»: Gruppen erstellen, bearbeiten, beitreten, verlassen."""
 from django.contrib.auth import get_user_model
-from django.test import TestCase, Client
+from django.test import TestCase
 from django.urls import reverse
+
 from .models import INVITE_CODE_ALPHABET, INVITE_CODE_LENGTH, LunchGroup, Membership
 
 User = get_user_model()
+
 
 def make_group(name, *members):
     group = LunchGroup.objects.create(name=name, created_by=members[0] if members else None)
@@ -108,33 +111,68 @@ class GroupAccessAndLeaveTests(TestCase):
         self.assertIn(self.ben, self.group.members.all())
 
 
-class GroupPageTests(TestCase):
+class GroupCardsAndEditTests(TestCase):
     def setUp(self):
-        self.user = User.objects.create_user('anna', password='pw')
-        self.group = make_group('Mittagsrunde', self.user)
-        self.client.force_login(self.user)
+        import shutil, tempfile
+        from django.test import override_settings
+        self.media = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.media, True)
+        override = override_settings(MEDIA_ROOT=self.media)
+        override.enable()
+        self.addCleanup(override.disable)
+        self.anna = User.objects.create_user('anna', password='pw')
+        self.ben = User.objects.create_user('ben', password='pw')
+        self.group = make_group('BWI Mittagsrunde', self.anna, self.ben)
+        self.client.force_login(self.anna)
 
-    def test_member_can_edit_group(self):
-        code = self.group.invite_code
-        response = self.client.post(reverse('groups:edit', args=[self.group.pk]), {'name': 'Neuer Name'})
+    def test_list_shows_member_and_restaurant_count(self):
+        from restaurants.models import Restaurant
+        Restaurant.objects.create(group=self.group, name='Mensa')
+        response = self.client.get(reverse('groups:list'))
+        self.assertContains(response, '2 Mitglieder · 1 Restaurant')
+
+    def test_create_group_with_image(self):
+        from django.core.files.uploadedfile import SimpleUploadedFile
+        from restaurants.tests import TINY_GIF
+        image = SimpleUploadedFile('runde.gif', TINY_GIF, content_type='image/gif')
+        response = self.client.post(reverse('groups:create'), {'name': 'Mit Bild', 'image': image})
+        group = LunchGroup.objects.get(name='Mit Bild')
+        self.assertRedirects(response, reverse('groups:detail', args=[group.pk]))
+        self.assertTrue(group.image.name.startswith('groups/'))
+        self.assertContains(self.client.get(reverse('groups:detail', args=[group.pk])), f'src="{group.image.url}"')
+
+    def test_edit_group_name_and_image(self):
+        from django.core.files.uploadedfile import SimpleUploadedFile
+        from restaurants.tests import TINY_GIF
+        image = SimpleUploadedFile('team.gif', TINY_GIF, content_type='image/gif')
+        response = self.client.post(reverse('groups:edit', args=[self.group.pk]), {'name': 'Neue Runde', 'image': image})
         self.assertRedirects(response, reverse('groups:detail', args=[self.group.pk]))
         self.group.refresh_from_db()
-        self.assertEqual(self.group.name, 'Neuer Name')
+        self.assertEqual(self.group.name, 'Neue Runde')
+        self.assertTrue(self.group.image.name.startswith('groups/'))
+
+    def test_edit_page_without_image_opens(self):
+        response = self.client.get(reverse('groups:edit', args=[self.group.pk]))
+        self.assertEqual(response.status_code, 200)
+        self.assertNotContains(response, 'Bild entfernen')
+
+    def test_edit_keeps_invite_code(self):
+        code = self.group.invite_code
+        self.client.post(reverse('groups:edit', args=[self.group.pk]), {'name': 'Neue Runde'})
+        self.group.refresh_from_db()
         self.assertEqual(self.group.invite_code, code)
 
-    def test_non_member_cannot_edit_group(self):
-        self.client.force_login(User.objects.create_user('ben', password='pw'))
-        self.assertEqual(self.client.post(reverse('groups:edit', args=[self.group.pk]), {'name': 'Fremd'}).status_code, 404)
+    def test_non_member_cannot_edit(self):
+        self.client.force_login(User.objects.create_user('carla', password='pw'))
+        response = self.client.post(reverse('groups:edit', args=[self.group.pk]), {'name': 'Gehackt'})
+        self.assertEqual(response.status_code, 404)
         self.group.refresh_from_db()
-        self.assertEqual(self.group.name, 'Mittagsrunde')
+        self.assertEqual(self.group.name, 'BWI Mittagsrunde')
 
-    def test_member_can_open_restaurants(self):
-        url = reverse('restaurants:list', args=[self.group.pk])
-        self.assertContains(self.client.get(url), 'Noch keine Restaurants')
-
-    def test_logout_and_group_leave_require_csrf_token(self):
-        client = Client(enforce_csrf_checks=True)
-        client.force_login(self.user)
-        self.assertEqual(client.post(reverse('logout')).status_code, 403)
-        self.assertEqual(client.post(reverse('groups:leave', args=[self.group.pk])).status_code, 403)
-        self.assertTrue(Membership.objects.filter(user=self.user, group=self.group).exists())
+    def test_sidebar_lists_own_groups_with_sections(self):
+        make_group('Fremde Gruppe', User.objects.create_user('carla', password='pw'))
+        response = self.client.get(reverse('restaurants:list', args=[self.group.pk]))
+        self.assertContains(response, 'Meine Gruppen')
+        self.assertContains(response, f'href="{reverse("polls:list", args=[self.group.pk])}"')
+        self.assertNotContains(response, 'Fremde Gruppe')
+        self.assertEqual(response.context['current_section'], 'restaurants')

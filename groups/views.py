@@ -17,14 +17,14 @@ def group_list(request):
     own_group_ids = request.user.lunch_groups.values('pk')
     groups = LunchGroup.objects.filter(pk__in=own_group_ids).annotate(
         member_count=Count('members', distinct=True),
+        restaurant_count=Count('restaurants', distinct=True),
     )
     return render(request, 'groups/group_list.html', {'groups': groups})
 
 
 @login_required
 def group_create(request):
-    data = request.POST if request.method == 'POST' else None
-    form = LunchGroupForm(data, request.FILES or None)
+    form = LunchGroupForm(request.POST or None, request.FILES or None)
     if request.method == 'POST' and form.is_valid():
         with transaction.atomic():
             group = form.save(commit=False)
@@ -39,8 +39,7 @@ def group_create(request):
 @login_required
 def group_edit(request, group_id):
     group = get_group_for_member(request.user, group_id)
-    data = request.POST if request.method == 'POST' else None
-    form = LunchGroupForm(data, request.FILES or None, instance=group)
+    form = LunchGroupForm(request.POST or None, request.FILES or None, instance=group)
     if request.method == 'POST' and form.is_valid():
         form.save()
         messages.success(request, f'Gruppe «{group.name}» wurde gespeichert.')
@@ -50,7 +49,7 @@ def group_edit(request, group_id):
 
 @login_required
 def group_join(request):
-    form = JoinGroupForm(request.POST if request.method == 'POST' else None)
+    form = JoinGroupForm(request.POST or None)
     if request.method == 'POST' and form.is_valid():
         group = form.group
         _, created = Membership.objects.get_or_create(user=request.user, group=group)
@@ -68,6 +67,8 @@ def group_detail(request, group_id):
     return render(request, 'groups/group_detail.html', {
         'group': group,
         'memberships': group.membership_set.select_related('user').order_by('joined_at'),
+        'restaurant_count': group.restaurants.count(),
+        'polls': group.polls.all()[:3],
     })
 
 

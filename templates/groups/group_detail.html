@@ -1,23 +1,59 @@
 {% extends 'base.html' %}
 {% block title %}{{ group.name }} · Break Bread{% endblock %}
 {% block content %}
-<p class="breadcrumb"><a href="{% url 'groups:list' %}">← Meine Gruppen</a></p>
-<div class="page-heading">
-  <div><h1>{{ group.name }}</h1><p class="muted">Verwalte deine Mittagsrunde.</p></div>
-  <a class="button secondary" href="{% url 'groups:edit' group.pk %}">Gruppe bearbeiten</a>
-</div>
-<section class="panel">
-  <h2>Restaurants</h2>
-  <a href="{% url 'restaurants:list' group.pk %}">Restaurants verwalten →</a>
-</section>
-<section class="panel">
-  <h2>Einladungscode</h2>
-  <p class="muted">Teile diesen Code mit Personen, die deiner Gruppe beitreten möchten.</p>
-  <strong class="invite-code">{{ group.invite_code }}</strong>
-</section>
-<section class="panel">
-  <h2>Mitglieder <span class="count">{{ memberships|length }}</span></h2>
-  <ul class="member-list">{% for membership in memberships %}<li>{{ membership.user.username }}</li>{% endfor %}</ul>
-</section>
-<form class="leave-group" method="post" action="{% url 'groups:leave' group.pk %}">{% csrf_token %}<button class="button secondary" type="submit">Gruppe verlassen</button></form>
+  <div class="group-hero card">
+    {% include 'includes/card_image.html' with image=group.image name=group.name %}
+    <div class="card-body">
+      <div class="section-head">
+        <h1>{{ group.name }}</h1>
+        <a class="btn btn-outline btn-small" href="{% url 'groups:edit' group.pk %}">Bearbeiten</a>
+      </div>
+      <p class="invite">Einladungscode <span class="code">{{ group.invite_code }}</span></p>
+    </div>
+  </div>
+
+  <div class="tile-grid">
+    <a class="card tile" href="{% url 'polls:list' group.pk %}">
+      <span class="tile-label">Abstimmungen</span>
+      <span class="tile-value">{{ group.polls.count }}</span>
+    </a>
+    <a class="card tile" href="{% url 'restaurants:list' group.pk %}">
+      <span class="tile-label">Restaurants</span>
+      <span class="tile-value">{{ restaurant_count }}</span>
+    </a>
+    <div class="card tile">
+      <span class="tile-label">Mitglieder</span>
+      <span class="tile-value">{{ memberships|length }}</span>
+    </div>
+  </div>
+
+  <section class="card">
+    <div class="section-head">
+      <h2>Neueste Abstimmungen</h2>
+      <a class="btn btn-primary btn-small" href="{% url 'polls:create' group.pk %}">Neue Abstimmung</a>
+    </div>
+    {% if polls %}
+      <ul class="plain">
+        {% for poll in polls %}
+          <li><a href="{% url 'polls:detail' group.pk poll.pk %}">Mittagessen am {{ poll.date|date:"d.m.Y" }}</a></li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="muted">Noch keine Abstimmungen.</p>
+    {% endif %}
+  </section>
+
+  <section class="card">
+    <h2>Mitglieder</h2>
+    <ul class="plain">
+      {% for membership in memberships %}
+        <li>{{ membership.user.username }} <span class="muted">seit {{ membership.joined_at|date:"d.m.Y" }}</span></li>
+      {% endfor %}
+    </ul>
+  </section>
+
+  <form method="post" action="{% url 'groups:leave' group.pk %}">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-danger-outline">Gruppe verlassen</button>
+  </form>
 {% endblock %}

@@ -1,66 +1,37 @@
 # Break Bread
 
-Wo gehen wir heute Mittag essen? Mit Break Bread kann eine Gruppe ihre Restaurantideen an einem Ort sammeln. Die App entsteht im Kurs Software Engineering Processes. Wir verwenden Python, Django und SQLite.
+Break Bread ist eine Web-App für das gemeinsame Mittagessen. Man gründet eine Gruppe, sammelt Restaurants und stimmt ab, wo gegessen wird.
 
-## Was schon funktioniert
+## Python-Version
 
-Nach der Registrierung meldest du dich mit deinem Benutzernamen an. Unter **Meine Gruppen** kannst du eine Gruppe erstellen, ihr ein Bild geben und den Einladungscode weitergeben. Wer den Code eingibt, tritt der Gruppe bei und sieht die Mitglieder.
-
-In der Gruppe findest du **Restaurants verwalten**. Alle Mitglieder können Restaurants hinzufügen, bearbeiten und löschen. Name und Küche sind Pflichtfelder. Adresse und Website kannst du ergänzen.
-
-Wenn das letzte Mitglied austritt, werden die Gruppe und ihre Restaurantliste gelöscht.
-
-## Wie wir die Restaurants speichern
-
-Jede Gruppe hat eine eigene Liste. Zwei Gruppen können also beide ein «Café Zürich» eintragen. Innerhalb derselben Gruppe würde «CAFÉ ZÜRICH» aber einen zweiten Eintrag für dasselbe Restaurant ergeben. Darum speichert das [Modell](restaurants/models.py) zusätzlich zum angezeigten Namen eine einheitliche Schreibweise in `name_key`. Die Datenbank erlaubt jede Kombination aus Gruppe und `name_key` nur einmal.
-
-Beim Öffnen einer Liste prüft [get_group_for_member](groups/access.py) die Mitgliedschaft. Auch beim Bearbeiten und Löschen sucht Django das Restaurant nur in dieser Gruppe. Wer eine fremde ID in die URL einsetzt, bekommt eine 404-Seite.
-
-Gruppenbilder liegen lokal in `media/groups/`. Wer die Bildadresse kennt, kann das Bild auf dem Entwicklungsserver direkt öffnen.
-
-## Was noch offen ist
-
-1. Zuerst die offenen Aufgaben im Team verteilen und den [Ablauf mit zwei Konten](#tests) testen. Fehler mit den Schritten zum Nachstellen festhalten.
-2. Für die Abstimmungen klären, ob man seine Stimme ändern darf, was bei Gleichstand passiert und wann sich ein Restaurant löschen lässt.
-3. Vor der Veröffentlichung den Zugriff auf Gruppenbilder einschränken und klären, was mit ersetzten Bildern passiert.
-4. Vor der Abgabe die Installation auf einem zweiten Rechner ausprobieren und die Anleitung ergänzen.
-
-## Voraussetzungen
-
-- Python 3.12 oder neuer
-- Git
+Python 3.12 oder neuer (Django 6.1 braucht mindestens 3.12).
 
 ## Installation
 
-Repository herunterladen:
-
 ```bash
-git clone git@github.com:HubPeg/sep-break-bread.git
+git clone https://github.com/HubPeg/sep-break-bread.git
 cd sep-break-bread
 ```
 
-Virtuelle Umgebung erstellen und aktivieren:
-
-**macOS / Linux**
+macOS / Linux:
 
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
+pip install -r requirements.txt
+python manage.py migrate
 ```
 
-**Windows PowerShell**
+Windows (PowerShell):
 
 ```powershell
 py -m venv .venv
-.venv\Scripts\Activate.ps1
-```
-
-Abhängigkeiten installieren und Datenbank anlegen:
-
-```bash
-python -m pip install -r requirements.txt
+.venv\Scripts\activate
+pip install -r requirements.txt
 python manage.py migrate
 ```
+
+Falls Windows das Aktivieren blockiert: einmal `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` ausführen und nochmals aktivieren.
 
 ## Starten
 
@@ -68,39 +39,79 @@ python manage.py migrate
 python manage.py runserver
 ```
 
-Die Anwendung ist danach unter http://127.0.0.1:8000/ erreichbar.
+Danach <http://127.0.0.1:8000/> öffnen. Beenden mit `Ctrl + C`.
 
-Mit `Ctrl+C` wird der Server beendet.
+## Features
 
-## Tests
+| Nr. | Feature | Was man machen kann |
+| --- | --- | --- |
+| F1 | Konto und Gruppen | Registrieren und anmelden (mit Benutzername), Passwort mit Recovery-Code zurücksetzen, Profil bearbeiten, Konto löschen. Gruppe erstellen und bearbeiten, mit Einladungscode beitreten, Gruppe verlassen. |
+| F2 | Restaurants | Restaurants mit Name, Küche, Gehzeit (max. 120 Min.) und Bild erfassen, bearbeiten und löschen. Restaurants aus einer Abstimmung können nicht gelöscht werden. |
+| F3 | Abstimmung | Abstimmung für heute oder später mit mind. 2 Restaurants starten. Jede Person hat eine Stimme und kann sie ändern. Nach dem Datum ist die Abstimmung geschlossen und der Gewinner steht fest (bei Gleichstand mehrere). |
+| F4 | Abstimmung abschliessen | Wer die Abstimmung erstellt hat, kann sie vorzeitig abschliessen. Danach kann niemand mehr abstimmen. |
 
-Automatisierte Tests ausführen:
+Die Django-Admin-Seite wird nicht verwendet. Hochgeladene Bilder werden im Ordner `media/` gespeichert.
+
+## Manueller Test
+
+Man braucht zwei Konten, am einfachsten das zweite in einem privaten Browserfenster.
+
+**F1 Konto und Gruppen**
+
+1. Registrieren als `anna`. Danach erscheint die Profilseite mit dem Recovery-Code. Code notieren.
+2. Abmelden und mit der E-Mail statt dem Benutzernamen anmelden. Das klappt nicht. Mit `anna` klappt es.
+3. Abmelden, «Passwort vergessen?» wählen und mit dem notierten Code ein neues Passwort setzen. Ein zweites Mal mit demselben Code geht nicht mehr.
+4. Im Profil Vor- und Nachname ändern. Eine leere E-Mail wird nicht gespeichert.
+5. Gruppe `BWI Mittagsrunde` mit Bild erstellen. Die Gruppe hat einen Einladungscode.
+6. Im privaten Fenster `ben` registrieren und mit einem falschen Code beitreten (Fehlermeldung), dann mit dem richtigen Code (klappt).
+
+**F2 Restaurants**
+
+7. Als `anna` drei Restaurants erfassen: `Pizzeria Roma`, `Thai Garden` und `Mensa`.
+8. `pizzeria roma` nochmals erfassen. Das wird abgelehnt.
+9. Ein Restaurant bearbeiten und `Mensa` löschen.
+
+**F3 Abstimmung**
+
+10. Neue Abstimmung mit nur einem Restaurant oder einem Datum in der Vergangenheit starten. Beides wird abgelehnt.
+11. Abstimmung für heute mit `Pizzeria Roma` und `Thai Garden` starten.
+12. `anna` stimmt für `Thai Garden`, `ben` für `Pizzeria Roma`. Es wird ein Gleichstand angezeigt.
+13. `ben` ändert seine Stimme auf `Thai Garden`. Jetzt liegt `Thai Garden` vorne.
+14. `Thai Garden` löschen. Das geht nicht, weil es in der Abstimmung vorkommt.
+
+**F4 Abstimmung abschliessen**
+
+15. Als `ben` hat die Abstimmung keinen Knopf zum Abschliessen.
+16. Als `anna` auf «Abstimmung jetzt abschliessen» klicken und zuerst abbrechen. Die Abstimmung bleibt offen.
+17. Nochmals abschliessen. Jetzt steht `Thai Garden` als Gewinner fest und niemand kann mehr abstimmen.
+
+Dass eine Abstimmung nach ihrem Datum automatisch geschlossen ist, lässt sich von Hand nicht testen. Das prüfen die automatischen Tests (`ClosedPollTests`).
+
+**Gruppe verlassen und Konto löschen**
+
+18. `ben` verlässt die Gruppe. Danach kann er sie nicht mehr öffnen.
+19. `ben` erstellt die Gruppe `Nur Ben` und löscht danach sein Konto. Die Gruppe wird mitgelöscht, `BWI Mittagsrunde` bleibt bei `anna` bestehen.
+
+## Automatische Tests
 
 ```bash
 python manage.py test
 ```
 
-### Kurztest mit zwei Konten
+| Feature | Datei |
+| --- | --- |
+| F1 | `accounts/tests.py`, `groups/tests.py` |
+| F2 | `restaurants/tests.py` |
+| F3 und F4 | `polls/tests.py` |
 
-Öffne für das zweite Konto ein privates Browserfenster.
+## Ordner
 
-1. Erstelle mit dem ersten Konto eine Gruppe mit Bild. Prüfe, ob das Bild in der Übersicht erscheint.
-2. Tritt mit dem zweiten Konto per Einladungscode bei. Beide Konten sollten jetzt beide Mitglieder sehen.
-3. Ändere den Gruppennamen und prüfe im anderen Fenster, ob die Änderung nach dem Neuladen sichtbar ist.
-4. Erfasse zwei Restaurants, eines davon mit Adresse und Website. Versuche einen Namen nochmals in Grossbuchstaben einzugeben. Das Formular sollte den Eintrag ablehnen.
-5. Bearbeite mit dem zweiten Konto ein Restaurant und lösche das andere. Prüfe beide Änderungen im ersten Fenster.
-6. Kopiere die Adresse der Restaurantliste. Verlasse mit dem zweiten Konto die Gruppe und öffne die Adresse erneut. Du solltest eine 404-Seite sehen.
-7. Verlasse mit dem ersten Konto ebenfalls die Gruppe. Die Gruppe und das letzte Restaurant sollten gelöscht sein. Nach dem Abmelden sollte die Gruppenübersicht zur Anmeldung führen.
-
-## Projektstruktur
-
-| Ordner       | Inhalt                                 |
-| ------------ | -------------------------------------- |
-| `accounts/`  | Registrierung, Anmeldung und Abmeldung |
-| `groups/`    | Gruppen und Mitgliedschaften           |
-| `restaurants/` | Restaurants der einzelnen Gruppen |
-| `config/`    | Django-Einstellungen und zentrale URLs |
-| `templates/` | HTML-Vorlagen                          |
-| `static/`    | CSS                                    |
-
-Die SQLite-Datenbank wird lokal erstellt. Sie wird zusammen mit der virtuellen Umgebung und den Python-Cache-Dateien über `.gitignore` vom Repository ausgeschlossen.
+| Ordner | Inhalt |
+| --- | --- |
+| `config/` | Einstellungen und URLs |
+| `accounts/` | Konto, Login, Recovery-Code, Profil |
+| `groups/` | Gruppen und Mitglieder |
+| `restaurants/` | Restaurants |
+| `polls/` | Abstimmungen und Stimmen |
+| `templates/` | HTML-Seiten |
+| `static/` | CSS und Bilder |
