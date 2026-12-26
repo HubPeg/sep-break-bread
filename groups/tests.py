@@ -38,6 +38,30 @@ class CreateGroupTests(TestCase):
         self.client.post(reverse('groups:create'), {'name': ''})
         self.assertFalse(LunchGroup.objects.exists())
 
+    def test_same_name_twice_for_same_user_is_rejected(self):
+        make_group('BWI Mittagsrunde', self.anna)
+        response = self.client.post(reverse('groups:create'), {'name': 'bwi mittagsrunde'})
+        self.assertContains(response, 'Du bist bereits in einer Gruppe mit diesem Namen.')
+        self.assertEqual(LunchGroup.objects.count(), 1)
+
+    def test_other_user_may_use_same_name(self):
+        make_group('BWI Mittagsrunde', User.objects.create_user('ben', password='pw'))
+        self.client.post(reverse('groups:create'), {'name': 'BWI Mittagsrunde'})
+        self.assertEqual(LunchGroup.objects.filter(name='BWI Mittagsrunde').count(), 2)
+
+    def test_cannot_rename_to_name_of_own_other_group(self):
+        make_group('Team', self.anna)
+        group = make_group('Klasse', self.anna)
+        response = self.client.post(reverse('groups:edit', args=[group.pk]), {'name': 'Team'})
+        self.assertContains(response, 'Du bist bereits in einer Gruppe mit diesem Namen.')
+        group.refresh_from_db()
+        self.assertEqual(group.name, 'Klasse')
+
+    def test_saving_group_with_unchanged_name_is_allowed(self):
+        group = make_group('Team', self.anna)
+        response = self.client.post(reverse('groups:edit', args=[group.pk]), {'name': 'Team'})
+        self.assertRedirects(response, reverse('groups:detail', args=[group.pk]))
+
 
 class JoinGroupTests(TestCase):
     def setUp(self):

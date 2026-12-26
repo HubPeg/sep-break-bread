@@ -18,6 +18,21 @@ class LunchGroupForm(forms.ModelForm):
         fields = ['name', 'image']
         labels = {'name': 'Name der Gruppe', 'image': 'Gruppenbild (optional)'}
 
+    def __init__(self, *args, user, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.user = user
+
+    def clean_name(self):
+        # Eine Person soll nicht zwei eigene Gruppen mit demselben Namen haben.
+        # Verschiedene Personen dürfen ihre Gruppen aber gleich benennen.
+        name = self.cleaned_data['name']
+        duplicates = LunchGroup.objects.filter(members=self.user, name__iexact=name)
+        if self.instance.pk:
+            duplicates = duplicates.exclude(pk=self.instance.pk)
+        if duplicates.exists():
+            raise forms.ValidationError('Du bist bereits in einer Gruppe mit diesem Namen.')
+        return name
+
     def clean_image(self):
         return check_image_size(self.cleaned_data.get('image'))
 

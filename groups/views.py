@@ -24,7 +24,7 @@ def group_list(request):
 
 @login_required
 def group_create(request):
-    form = LunchGroupForm(request.POST or None, request.FILES or None)
+    form = LunchGroupForm(request.POST or None, request.FILES or None, user=request.user)
     if request.method == 'POST' and form.is_valid():
         with transaction.atomic():
             group = form.save(commit=False)
@@ -39,7 +39,7 @@ def group_create(request):
 @login_required
 def group_edit(request, group_id):
     group = get_group_for_member(request.user, group_id)
-    form = LunchGroupForm(request.POST or None, request.FILES or None, instance=group)
+    form = LunchGroupForm(request.POST or None, request.FILES or None, instance=group, user=request.user)
     if request.method == 'POST' and form.is_valid():
         form.save()
         messages.success(request, f'Gruppe «{group.name}» wurde gespeichert.')
