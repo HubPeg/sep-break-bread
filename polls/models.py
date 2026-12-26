@@ -71,7 +71,14 @@ class Poll(models.Model):
 
 class Vote(models.Model):
     poll = models.ForeignKey(Poll, on_delete=models.CASCADE, related_name='votes')
-    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='votes')
+    # SET_NULL: Löscht jemand sein Konto, bleibt die Stimme anonym erhalten,
+    # damit sich das Ergebnis geschlossener Abstimmungen nicht nachträglich ändert.
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        related_name='votes',
+    )
     restaurant = models.ForeignKey(Restaurant, on_delete=models.CASCADE, related_name='votes')
     voted_at = models.DateTimeField(auto_now=True)
 
@@ -81,4 +88,4 @@ class Vote(models.Model):
         ]
 
     def __str__(self):
-        return f'{self.user} → {self.restaurant}'
+        return f'{self.user or "gelöschtes Konto"} → {self.restaurant}'

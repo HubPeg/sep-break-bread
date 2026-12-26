@@ -4,7 +4,7 @@
   <h1>Konto löschen</h1>
   <div class="card form-card danger-card">
     <h2>Diese Aktion kann nicht rückgängig gemacht werden.</h2>
-    <p>Dein Benutzerkonto, deine Mitgliedschaften und Stimmen werden gelöscht. Gruppen, in denen du das letzte Mitglied bist, werden ebenfalls gelöscht. Gruppen mit weiteren Mitgliedern bleiben für die anderen bestehen.</p>
+    <p>Dein Benutzerkonto und deine Mitgliedschaften werden gelöscht. Deine Stimmen in laufenden Abstimmungen werden entfernt, in abgeschlossenen Abstimmungen bleiben sie anonym erhalten, damit das Ergebnis gleich bleibt. Gruppen, in denen du das letzte Mitglied bist, werden ebenfalls gelöscht. Gruppen mit weiteren Mitgliedern bleiben für die anderen bestehen.</p>
     <form method="post" novalidate>
       {% csrf_token %}
       {% include 'includes/form_fields.html' %}

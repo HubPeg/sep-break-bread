@@ -1,12 +1,15 @@
 """Tests für Feature 1 «Konto und Mittagsgruppen»: Registrieren, Anmelden, Recovery-Code, Profil, Konto löschen."""
+import datetime
 import re
 
 from django.contrib.auth import get_user_model
 from django.contrib.auth.hashers import check_password
 from django.test import TestCase
 from django.urls import reverse
+from django.utils import timezone
 
 from groups.models import LunchGroup, Membership
+from polls.models import Poll, Vote
 from restaurants.models import Restaurant
 
 from .models import RecoveryCode
@@ -231,6 +234,42 @@ class DeleteAccountTests(TestCase):
         group.refresh_from_db()
         self.assertEqual(list(group.members.all()), [ben])
         self.assertIsNone(group.created_by)
+
+    def _poll_with_votes(self, **poll_fields):
+        ben = User.objects.create_user('ben', password=PASSWORD)
+        group = LunchGroup.objects.create(name='Mittagsrunde', created_by=ben)
+        Membership.objects.create(user=self.user, group=group)
+        Membership.objects.create(user=ben, group=group)
+        roma = Restaurant.objects.create(group=group, name='Pizzeria Roma')
+        thai = Restaurant.objects.create(group=group, name='Thai Garden')
+        poll = Poll.objects.create(group=group, created_by=ben, **poll_fields)
+        poll.options.set([roma, thai])
+        Vote.objects.create(poll=poll, user=self.user, restaurant=roma)
+        return poll, roma
+
+    def delete_own_account(self):
+        self.client.force_login(self.user)
+        self.client.post(reverse('delete_account'), {'password': PASSWORD, 'username_confirmation': 'anna'})
+
+    def test_votes_in_closed_poll_remain_after_account_deletion(self):
+        poll, roma = self._poll_with_votes(date=timezone.localdate() - datetime.timedelta(days=1))
+        self.delete_own_account()
+        vote = poll.votes.get()
+        self.assertIsNone(vote.user)
+        self.assertEqual(poll.winners(), [roma])
+
+    def test_votes_in_early_closed_poll_remain_after_account_deletion(self):
+        poll, roma = self._poll_with_votes(
+            date=timezone.localdate() + datetime.timedelta(days=1), closed_at=timezone.now(),
+        )
+        self.delete_own_account()
+        self.assertEqual(poll.votes.count(), 1)
+        self.assertEqual(poll.winners(), [roma])
+
+    def test_votes_in_open_poll_are_removed_on_account_deletion(self):
+        poll, _ = self._poll_with_votes(date=timezone.localdate())
+        self.delete_own_account()
+        self.assertEqual(poll.votes.count(), 0)
 
     def test_delete_page_explains_what_is_deleted(self):
         self.client.force_login(self.user)

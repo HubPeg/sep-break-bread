@@ -8,6 +8,7 @@ from django.shortcuts import redirect, render
 from django.utils import timezone
 
 from groups.models import LunchGroup
+from polls.models import Vote
 
 from .forms import DeleteAccountForm, LoginForm, ProfileForm, RecoveryResetForm, SignUpForm
 from .models import RecoveryCode
@@ -92,6 +93,13 @@ def delete_account(request):
             LunchGroup.objects.filter(pk__in=own_group_ids).annotate(
                 member_count=Count('members', distinct=True),
             ).filter(member_count=1).delete()
+            # Stimmen in offenen Abstimmungen löschen (die Person kommt nicht mehr mit).
+            # Stimmen in geschlossenen Abstimmungen bleiben anonym erhalten (Vote.user = SET_NULL),
+            # damit sich feststehende Ergebnisse nicht ändern.
+            today = timezone.localdate()
+            Vote.objects.filter(
+                user=user, poll__closed_at__isnull=True, poll__date__gte=today,
+            ).delete()
             user.delete()
         logout(request)
         messages.success(request, 'Dein Konto wurde gelöscht.')
